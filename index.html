@@ -541,6 +541,7 @@ window.addEventListener('scroll', ()=>{
         r.runner_up?'<span class="pill ro">2ND</span>':'',
         r.bye?'<span class="pill bye">BYE</span>':'',
         r.scoring_title?'<span class="pill champ">🎯</span>':'',
+        r.last_place?'<span class="pill last">🥄 LAST</span>':'',
       ].join(' ');
       const tr = document.createElement('tr');
       tr.innerHTML = `<td>${r.final_rank}</td><td>${r.manager_name}</td><td>${r.team_name}</td>
