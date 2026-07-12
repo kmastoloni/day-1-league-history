@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAY 1 LEAGUE // THE ARCHIVE</title>
+<style>
+  :root{
+    --bg:#0b0d10;
+    --panel:#14171c;
+    --panel2:#191d24;
+    --line:#262b33;
+    --text:#e7ebf0;
+    --muted:#8b949e;
+    --gold:#e8a33d;
+    --green:#3ba55d;
+    --red:#d9584c;
+    --blue:#4c8bd9;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    line-height:1.5;
+  }
+  .mono{font-family:'IBM Plex Mono','JetBrains Mono',monospace;}
+  a{color:var(--gold);}
+  ::selection{background:var(--gold); color:#0b0d10;}
+
+  /* ---------------- HERO ---------------- */
+  .hero{
+    padding:64px 24px 32px; text-align:center;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(ellipse at top, rgba(232,163,61,0.08), transparent 60%),
+      var(--bg);
+  }
+  .hero .eyebrow{
+    font-family:'IBM Plex Mono',monospace; letter-spacing:.25em; font-size:12px;
+    color:var(--gold); text-transform:uppercase;
+  }
+  .hero h1{
+    font-family:'IBM Plex Mono',monospace; font-size:clamp(32px,6vw,64px);
+    margin:12px 0 8px; letter-spacing:-1px; font-weight:700;
+  }
+  .hero .sub{color:var(--muted); font-size:15px; margin-bottom:28px;}
+  .ticker{
+    display:flex; gap:0; overflow-x:auto; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    background:var(--panel); font-family:'IBM Plex Mono',monospace;
+  }
+  .ticker .stat{
+    flex:1 0 auto; padding:16px 20px; text-align:center; border-right:1px solid var(--line); min-width:130px;
+  }
+  .ticker .stat:last-child{border-right:none;}
+  .ticker .stat .num{font-size:22px; color:var(--gold); font-weight:700;}
+  .ticker .stat .lbl{font-size:10px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-top:4px;}
+
+  /* ---------------- NAV ---------------- */
+  nav{
+    position:sticky; top:0; z-index:50; background:rgba(11,13,16,0.92); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line); overflow-x:auto; white-space:nowrap;
+  }
+  nav a{
+    display:inline-block; padding:12px 16px; font-family:'IBM Plex Mono',monospace; font-size:12px;
+    color:var(--muted); text-decoration:none; letter-spacing:.05em;
+  }
+  nav a:hover, nav a.active{color:var(--gold);}
+
+  /* ---------------- SECTIONS ---------------- */
+  .section{max-width:1180px; margin:0 auto; padding:56px 20px;}
+  .section-head{display:flex; align-items:baseline; gap:14px; margin-bottom:6px;}
+  .section-num{font-family:'IBM Plex Mono',monospace; color:var(--gold); font-size:13px;}
+  .section h2{font-family:'IBM Plex Mono',monospace; font-size:26px; margin:0; letter-spacing:-.5px;}
+  .section .desc{color:var(--muted); font-size:13.5px; margin:0 0 28px;}
+  .subhead{font-family:'IBM Plex Mono',monospace; font-size:15px; color:var(--gold); margin:36px 0 12px; letter-spacing:.02em;}
+  .subhead .note{color:var(--muted); font-weight:400; font-size:12px; margin-left:8px;}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  @media(max-width:800px){.grid2{grid-template-columns:1fr;} .grid3{grid-template-columns:1fr;}}
+
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px;}
+
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th{
+    text-align:left; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.05em; padding:8px 10px; border-bottom:1px solid var(--line);
+    cursor:pointer; user-select:none; white-space:nowrap;
+  }
+  th:hover{color:var(--gold);}
+  th.sorted{color:var(--gold);}
+  td{padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--panel2);}
+  .table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:8px;}
+  .table-wrap table{background:var(--panel);}
+
+  .pill{display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-family:'IBM Plex Mono',monospace;}
+  .pill.champ{background:rgba(232,163,61,0.15); color:var(--gold); border:1px solid rgba(232,163,61,0.4);}
+  .pill.ro{background:rgba(140,140,150,0.15); color:#c9cdd3; border:1px solid var(--line);}
+  .pill.bye{background:rgba(76,139,217,0.15); color:var(--blue); border:1px solid rgba(76,139,217,0.4);}
+  .pill.last{background:rgba(217,88,76,0.15); color:var(--red); border:1px solid rgba(217,88,76,0.4);}
+
+  .bar-row{display:flex; align-items:center; gap:10px; margin:6px 0; font-size:12.5px;}
+  .bar-row .lbl{width:140px; flex:none; text-align:right; color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+  .bar-track{flex:1; height:16px; background:var(--panel2); border-radius:3px; overflow:hidden; position:relative;}
+  .bar-fill{height:100%; background:linear-gradient(90deg,var(--gold),#f0c179);}
+  .bar-fill.neg{background:linear-gradient(90deg,var(--red),#e88f85);}
+  .bar-val{width:52px; flex:none; font-family:'IBM Plex Mono',monospace; color:var(--text); font-size:12px;}
+
+  select, input[type=text]{
+    background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:6px;
+    padding:8px 10px; font-family:'IBM Plex Mono',monospace; font-size:13px; margin-bottom:14px;
+  }
+  .controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px;}
+
+  .h2h-grid{overflow-x:auto;}
+  .h2h-table{border-collapse:collapse; font-size:11px;}
+  .h2h-table th, .h2h-table td{border:1px solid var(--line); padding:6px 8px; text-align:center; min-width:56px;}
+  .h2h-table th{font-family:'IBM Plex Mono',monospace; color:var(--muted); font-weight:400;}
+  .h2h-table td.self{background:var(--panel2); color:var(--line);}
+
+  footer{text-align:center; padding:40px 20px; color:var(--muted); font-size:12px; font-family:'IBM Plex Mono',monospace; border-top:1px solid var(--line);}
+
+  .toggle-group{display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden;}
+  .toggle-group button{
+    background:var(--panel2); color:var(--muted); border:none; padding:8px 14px; cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+  }
+  .toggle-group button.active{background:var(--gold); color:#0b0d10;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">Est. 2019 · Fantasy Football Archive</div>
+  <h1>DAY 1 LEAGUE</h1>
+  <div class="sub">The full record — every season, every manager, every score, 2019–2025</div>
+</div>
+
+<div class="ticker mono" id="tickerBar"></div>
+
+<nav id="mainNav">
+  <a href="#goat">01 GOAT Index</a>
+  <a href="#honors">02 Honors</a>
+  <a href="#h2h">03 Head-to-Head</a>
+  <a href="#seasons">04 Seasons</a>
+  <a href="#players">05 Players</a>
+  <a href="#draft">06 Draft & Deals</a>
+  <a href="#metrics">07 Metrics</a>
+</nav>
+
+<!-- ============================ 01 GOAT INDEX ============================ -->
+<section class="section" id="goat">
+  <div class="section-head"><span class="section-num">01</span><h2>GOAT INDEX</h2></div>
+  <p class="desc">The all-time power ranking. PWR-A pays out for hardware you actually won — championships, playoff wins by round, scoring titles, conference titles — minus a tax for finishing last. PWR-Z is the unbiased cross-check: every category turned into a per-season rate, standardized to a z-score, and summed unweighted.</p>
+
+  <div class="table-wrap">
+    <table id="goatTable"></table>
+  </div>
+
+  <div class="subhead">WHERE THE PWR-A POINTS COME FROM <span class="note">career total, scaled to the league's biggest score</span></div>
+  <div id="goatBars"></div>
+
+  <div class="subhead" style="margin-top:44px;">🐐 WHAT IS THE GOAT INDEX? <span class="note">the one-number career grade, in plain English</span></div>
+  <div class="card" style="font-size:13.5px; color:#c9cdd3; line-height:1.7;">
+    <p style="margin-top:0;">One score that answers "who's had the best career?" — <b>PWR-A is pure achievement</b>: it only pays out for hardware you actually won — winning it all and winning consistently — then docks you for finishing last. Every manager is graded on the same scale so all seven years compare fairly. Each accomplishment below is scored in exactly one bucket, so nothing gets counted twice — and championships aren't a separate bucket at all: winning it all pays out purely through the playoff-win ladder, by winning more (and more valuable) rounds than anyone else.</p>
+    <p>🔥 <b>Playoff wins</b> — escalate by round: a round-one win pays the least, a semifinal win pays more, and winning the <b>championship game</b> pays the most of anything on this list. A title needs no bonus bolted on — out-winning the field, round by round, already makes it the biggest score on the board.</p>
+    <p>🥈 <b>Runner-ups</b> — reaching the final and losing it earns no win for that game, so it's the one accomplishment left with a flat, standalone bonus — pinned to exactly half the championship-game win, so making the final is worth precisely half of winning it. A <b>'22-style tied final splits the difference</b>: each co-champ banks half the championship-win value <i>and</i> half the runner-up bonus, since a tie is genuinely halfway between winning and finishing 2nd, not a discount off either one. <span class="mono" style="color:var(--gold);">(This actually happened — see the 2022 note below.)</span></p>
+    <p>🎯 <b>Scoring titles</b> — leading the league in regular-season points, luck be damned — worth more than a conference crown.</p>
+    <p>🚩 <b>Conference titles</b> — winning your conference in the regular season (shown by the first-round bye) — worth more than a single round-one playoff win.</p>
+    <p>📈 <b>Playoff appearances</b> — the smallest bonus, only for making the playoff field and winning nothing once there; win a single game and that round's tier already pays more than this ever would.</p>
+    <p>💀 <b>Last-place penalty</b> — the only thing that <i>subtracts</i>: finishing dead last stings your score.</p>
+    <p style="color:var(--muted);">Ranked highest to lowest per-occurrence payout: championship-game win (6) &gt; runner-up bonus (3) &gt; scoring title (2.5) &gt; semifinal win (2) &gt; conference title (1.5) &gt; round-one win (1) &gt; playoff appearance (0.5) &gt; last place (−2). Higher = better career.</p>
+    <hr style="border:none;border-top:1px solid var(--line);margin:18px 0;">
+    <p><span class="mono" style="color:var(--gold);">↗ PWR-Z — the unbiased cross-check</span> — the same trophy case as PWR-A, computed a different way, <b>plus the regular season</b> (raw win% and all-play% — how you'd do if you played <i>every</i> team every week) which PWR-A leaves out entirely. PWR-A sums <b>career totals</b> through hand-picked point values (a round-one win = 1 pt, the championship game = 6, a scoring title = 2.5, …); PWR-Z instead turns each ingredient into a <b>per-season rate</b> — so a five-year run and a seven-year run compete on equal footing instead of the longer career getting more chances to accumulate — then <b>standardizes every rate to a z-score</b> (how many standard deviations above or below the league average) and adds them up <b>unweighted</b>. No multiplier gets to decide that a ring is worth exactly 2× a conference title; the league's own spread of outcomes sets the scale instead. The one exception: titles and runner-ups combine into a single championship rate first, with a ring counting <b>3× a runner-up</b> — PWR-Z's own value call. PWR-Z is built independent of PWR-A on purpose: every rate reads raw per-manager facts (titles, playoff wins, playoff appearances, conference/scoring titles, win%, all-play%, last-places), never PWR-A's own round-by-round buckets or weights, so a tweak to how PWR-A prices a round can't quietly move PWR-Z too. It won't always agree with PWR-A — when it doesn't, that's usually PWR-A's fixed weights (or its blind spot for the regular season) doing the disagreeing.</p>
+    <p style="color:var(--muted); margin-bottom:0;"><b>2022 note:</b> that season's final was declared a tie by league vote following a real-world event late in the season (the Damar Hamlin situation) — Danny Burke and tommy k each bank half a championship and half a runner-up for that year, in both PWR-A and PWR-Z.</p>
+  </div>
+</section>
+
+<!-- ============================ 02 HONORS ============================ -->
+<section class="section" id="honors">
+  <div class="section-head"><span class="section-num">02</span><h2>HONORS</h2></div>
+  <p class="desc">Titles, trophies, and the record book — every ring, every wooden spoon, and every extreme this league has ever produced.</p>
+
+  <div class="subhead">CHAMPIONSHIP LEDGER <span class="note">final rank #1 each season</span></div>
+  <div class="grid3" id="champLedger"></div>
+
+  <div class="subhead">TROPHY CASE <span class="note">career hardware, 2019–2025</span></div>
+  <div class="table-wrap"><table id="trophyTable"></table></div>
+
+  <div class="subhead">THE RECORD BOOK <span class="note">regular season + playoffs, all 574 games</span></div>
+  <div class="grid2">
+    <div>
+      <div class="mono" style="color:var(--muted);font-size:12px;margin-bottom:6px;">⚡ HIGHEST SCORES</div>
+      <div class="table-wrap"><table id="tblHighest"></table></div>
+    </div>
+    <div>
+      <div class="mono" style="color:var(--muted);font-size:12px;margin-bottom:6px;">💀 LOWEST SCORES</div>
+      <div class="table-wrap"><table id="tblLowest"></table></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:20px;">
+    <div>
+      <div class="mono" style="color:var(--muted);font-size:12px;margin-bottom:6px;">🔨 BIGGEST BLOWOUTS</div>
+      <div class="table-wrap"><table id="tblBlowouts"></table></div>
+    </div>
+    <div>
+      <div class="mono" style="color:var(--muted);font-size:12px;margin-bottom:6px;">🎯 CLOSEST GAMES</div>
+      <div class="table-wrap"><table id="tblClosest"></table></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:20px;">
+    <div>
+      <div class="mono" style="color:var(--muted);font-size:12px;margin-bottom:6px;">😤 TOUGH-LUCK LOSSES <span style="color:var(--muted);">scored above the week's average, still lost</span></div>
+      <div class="table-wrap"><table id="tblToughLuck"></table></div>
+    </div>
+    <div>
+      <div class="mono" style="color:var(--muted);font-size:12px;margin-bottom:6px;">🍀 LUCKIEST WINS <span style="color:var(--muted);">scored below the week's average, won anyway</span></div>
+      <div class="table-wrap"><table id="tblLucky"></table></div>
+    </div>
+  </div>
+  <div style="margin-top:20px;">
+    <div class="mono" style="color:var(--muted);font-size:12px;margin-bottom:6px;">🔥 SHOOTOUTS <span style="color:var(--muted);">combined points</span></div>
+    <div class="table-wrap"><table id="tblShootouts"></table></div>
+  </div>
+</section>
+
+<!-- ============================ 03 HEAD TO HEAD ============================ -->
+<section class="section" id="h2h">
+  <div class="section-head"><span class="section-num">03</span><h2>HEAD TO HEAD</h2></div>
+  <p class="desc">Luck vs. expected wins, division splits, and the all-time head-to-head matrix.</p>
+
+  <div class="subhead">LUCK INDEX <span class="note">actual wins minus all-play expected wins</span></div>
+  <div id="luckBars"></div>
+
+  <div class="subhead">DIVISION RECORDS <span class="note">in-division vs out-of-division, regular season</span></div>
+  <div class="table-wrap"><table id="divTable"></table></div>
+
+  <div class="subhead">HEAD-TO-HEAD MATRIX <span class="note">row vs column, all-time win% · green = row dominates</span></div>
+  <div class="h2h-grid"><table class="h2h-table mono" id="h2hTable"></table></div>
+</section>
+
+<!-- ============================ 04 SEASONS ============================ -->
+<section class="section" id="seasons">
+  <div class="section-head"><span class="section-num">04</span><h2>SEASONS</h2></div>
+  <p class="desc">The scoring trend, every year's final standings, and the best team-seasons in league history.</p>
+
+  <div class="subhead">LEAGUE SCORING TREND <span class="note">avg points per team per game, regular season</span></div>
+  <div class="card"><svg id="trendChart" width="100%" height="180" viewBox="0 0 900 180" preserveAspectRatio="none"></svg></div>
+
+  <div class="subhead">SEASON ARCHIVE <span class="note">select a year</span></div>
+  <div class="controls"><select id="yearSelect"></select></div>
+  <div class="table-wrap"><table id="seasonTable"></table></div>
+
+  <div class="subhead">THE 5 BEST SQUADS IN LEAGUE HISTORY <span class="note">composite of win% + points + finish</span></div>
+  <div class="table-wrap"><table id="bestSeasonsTable"></table></div>
+</section>
+
+<!-- ============================ 05 PLAYERS ============================ -->
+<section class="section" id="players">
+  <div class="section-head"><span class="section-num">05</span><h2>PLAYERS</h2></div>
+  <p class="desc">Season MVPs, iron men, ride-or-die favorites, and a searchable career ledger for every player who's suited up since 2019.</p>
+
+  <div class="subhead">SEASON MVPs <span class="note">select a year</span></div>
+  <div class="controls"><select id="mvpYearSelect"></select></div>
+  <div class="table-wrap"><table id="mvpTable"></table></div>
+
+  <div class="subhead">IRON MEN <span class="note">rostered somewhere in the league all 7 seasons</span></div>
+  <div class="table-wrap"><table id="ironTable"></table></div>
+
+  <div class="subhead">RIDE OR DIE <span class="note">each manager's most-rostered player</span></div>
+  <div class="table-wrap"><table id="rideTable"></table></div>
+
+  <div class="subhead">PLAYER FINDER <span class="note">career PPG by team — type a name</span></div>
+  <div class="controls"><input type="text" id="playerSearch" placeholder="Search a player…"></div>
+  <div id="playerResults"></div>
+</section>
+
+<!-- ============================ 06 DRAFT & DEALS ============================ -->
+<section class="section" id="draft">
+  <div class="section-head"><span class="section-num">06</span><h2>DRAFT & DEALS</h2></div>
+  <p class="desc">The best value picks ever made, and the trade/waiver activity reconstructed from weekly rosters.</p>
+
+  <div class="subhead">BEST PICKS · VALUE OVER SLOT <span class="note">position drafted → position finished</span></div>
+  <div class="table-wrap"><table id="draftValueTable"></table></div>
+
+  <div class="subhead">THE TRADE BLOCK <span class="note">a trade = players crossing between two teams the same week</span></div>
+  <div class="grid3">
+    <div>
+      <div class="mono" style="color:var(--muted);font-size:12px;margin-bottom:6px;">🔁 MOST TRADED PLAYERS</div>
+      <div class="table-wrap"><table id="tradedPlayersTable"></table></div>
+    </div>
+    <div>
+      <div class="mono" style="color:var(--muted);font-size:12px;margin-bottom:6px;">📞 MOST ACTIVE TRADERS</div>
+      <div class="table-wrap"><table id="activeTradersTable"></table></div>
+    </div>
+    <div>
+      <div class="mono" style="color:var(--muted);font-size:12px;margin-bottom:6px;">🤝 FAVORITE TRADE PARTNERS</div>
+      <div class="table-wrap"><table id="tradePartnersTable"></table></div>
+    </div>
+  </div>
+
+  <div class="subhead">WAIVER HABITS <span class="note">roster additions detected per manager, all-time</span></div>
+  <div id="waiverBars"></div>
+</section>
+
+<!-- ============================ 07 METRICS ============================ -->
+<section class="section" id="metrics">
+  <div class="section-head"><span class="section-num">07</span><h2>METRICS</h2></div>
+  <p class="desc">The coach index — how much of the optimal lineup's points each manager actually started, same roster, perfect hindsight.</p>
+
+  <div class="subhead">THE COACH INDEX <span class="note">career lineup efficiency</span></div>
+  <div id="coachBars"></div>
+</section>
+
+<footer>
+  DAY 1 LEAGUE ARCHIVE · built from ESPN fantasy data, 2019–2025 · league ID 32657204
+</footer>
+
+<script src="data.js"></script>
+<script>
+const D = LEAGUE_DATA;
+
+function el(tag, attrs={}, html=''){
+  const e = document.createElement(tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  e.innerHTML = html;
+  return e;
+}
+function fmt(n, d=1){ return (n===null||n===undefined) ? '—' : Number(n).toFixed(d); }
+
+/* ---------------- NAV active state ---------------- */
+const navLinks = document.querySelectorAll('#mainNav a');
+window.addEventListener('scroll', ()=>{
+  let cur = '';
+  document.querySelectorAll('.section').forEach(s=>{
+    if(window.scrollY + 100 >= s.offsetTop) cur = s.id;
+  });
+  navLinks.forEach(a=> a.classList.toggle('active', a.getAttribute('href')==='#'+cur));
+});
+
+/* ---------------- HERO TICKER ---------------- */
+(function(){
+  const totalGames = D.record_book.highest_scores.length ? 574 : 0;
+  const champs = D.career.reduce((a,c)=>a+c.championships,0);
+  const stats = [
+    ['7', 'SEASONS'],
+    ['10', 'MANAGERS'],
+    [D.career[0].name.split(' ')[0]+' '+D.career[0].name.split(' ').slice(-1), '#1 GOAT'],
+    [String(D.record_book.highest_scores[0].score.toFixed(1)), 'HIGH SCORE EVER'],
+    [String(D.record_book.blowouts[0].margin.toFixed(1)), 'BIGGEST BLOWOUT'],
+  ];
+  const bar = document.getElementById('tickerBar');
+  stats.forEach(([num,lbl])=>{
+    bar.appendChild(el('div',{class:'stat'}, `<div class="num">${num}</div><div class="lbl">${lbl}</div>`));
+  });
+})();
+
+/* ---------------- 01 GOAT TABLE ---------------- */
+(function(){
+  const cols = [
+    ['name','Manager'], ['PWR_A','PWR-A'], ['PWR_Z','PWR-Z'],
+    ['championships','🏆'], ['runner_ups','🥈'], ['scoring_titles','🎯'],
+    ['conference_titles','🚩'], ['round1_wins','R1 W'], ['semi_wins','Semi W'],
+    ['champ_wins','Champ W'], ['last_places','💀'],
+  ];
+  let sortKey='PWR_A', sortDir=-1;
+  function render(){
+    const rows = [...D.career].sort((a,b)=> (a[sortKey]>b[sortKey]?1:-1)*sortDir);
+    const t = document.getElementById('goatTable');
+    t.innerHTML = '<thead><tr>'+cols.map(([k,l])=>`<th data-k="${k}" class="${k===sortKey?'sorted':''}">${l}</th>`).join('')+'</tr></thead>';
+    const tbody = document.createElement('tbody');
+    rows.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = cols.map(([k])=> `<td>${typeof r[k]==='number' ? fmt(r[k], (k==='PWR_A'||k==='PWR_Z')?2:0) : r[k]}</td>`).join('');
+      tbody.appendChild(tr);
+    });
+    t.appendChild(tbody);
+    t.querySelectorAll('th').forEach(th=> th.onclick = ()=>{
+      const k = th.dataset.k;
+      if(k===sortKey) sortDir *= -1; else {sortKey=k; sortDir=-1;}
+      render();
+    });
+  }
+  render();
+
+  const maxA = Math.max(...D.career.map(c=>Math.abs(c.PWR_A)));
+  const bars = document.getElementById('goatBars');
+  [...D.career].sort((a,b)=>b.PWR_A-a.PWR_A).forEach(c=>{
+    const pct = maxA>0 ? Math.abs(c.PWR_A)/maxA*100 : 0;
+    bars.appendChild(el('div',{class:'bar-row'},
+      `<div class="lbl">${c.name}</div><div class="bar-track"><div class="bar-fill${c.PWR_A<0?' neg':''}" style="width:${pct}%"></div></div><div class="bar-val">${fmt(c.PWR_A,1)}</div>`));
+  });
+})();
+
+/* ---------------- 02 HONORS ---------------- */
+(function(){
+  const ledger = document.getElementById('champLedger');
+  D.meta.years.forEach(yr=>{
+    const arc = D.season_archive[yr];
+    const champs = arc.filter(t=>t.champion);
+    const ro = arc.find(t=>t.runner_up);
+    const isCoChamp = champs.length > 1;
+    const champLine = isCoChamp
+      ? champs.map(c=>c.manager_name).join(' & ') + ' <span class="pill bye">CO-CHAMPS</span>'
+      : (champs[0]?champs[0].manager_name:'—');
+    ledger.appendChild(el('div',{class:'card'},
+      `<div class="mono" style="color:var(--gold);font-size:13px;">${yr}</div>
+       <div style="font-size:16px;font-weight:600;margin:6px 0 2px;">🏆 ${champLine}</div>
+       <div style="color:var(--muted);font-size:12.5px;">${!isCoChamp && champs[0] ? champs[0].team_name : ''}</div>
+       <div style="margin-top:10px;font-size:12.5px;color:var(--muted);">${isCoChamp ? '(2022 final declared a tie by league vote)' : ('🥈 runner-up: '+(ro?ro.manager_name:'—'))}</div>`));
+  });
+
+  // trophy case
+  const cols=[['name','Manager'],['championships','🏆'],['runner_ups','🥈'],['scoring_titles','🎯'],
+              ['conference_titles','🚩'],['last_places','💀']];
+  const t = document.getElementById('trophyTable');
+  t.innerHTML = '<thead><tr>'+cols.map(([k,l])=>`<th>${l}</th>`).join('')+'</tr></thead>';
+  const tbody=document.createElement('tbody');
+  [...D.career].sort((a,b)=>b.championships-a.championships||b.runner_ups-a.runner_ups).forEach(c=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML = cols.map(([k])=>`<td>${c[k]}</td>`).join('');
+    tbody.appendChild(tr);
+  });
+  t.appendChild(tbody);
+
+  function fillTable(id, rows, cols){
+    const t = document.getElementById(id);
+    t.innerHTML = '<thead><tr>'+cols.map(c=>`<th>${c.label}</th>`).join('')+'</tr></thead>';
+    const tbody = document.createElement('tbody');
+    rows.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = cols.map(c=>`<td>${c.fmt?c.fmt(r):r[c.key]}</td>`).join('');
+      tbody.appendChild(tr);
+    });
+    t.appendChild(tbody);
+  }
+  const teamCols = [
+    {label:'Yr', key:'year'}, {label:'Wk', key:'week'},
+    {label:'Manager', key:'manager_name'}, {label:'Team', key:'team_name'},
+    {label:'Score', fmt:r=>fmt(r.score)}, {label:'vs Wk Avg', fmt:r=>fmt(r.score-r.week_avg,1)},
+  ];
+  fillTable('tblHighest', D.record_book.highest_scores, teamCols);
+  fillTable('tblLowest', D.record_book.lowest_scores, teamCols);
+  fillTable('tblToughLuck', D.record_book.tough_luck_losses, [
+    {label:'Yr',key:'year'},{label:'Wk',key:'week'},{label:'Manager',key:'manager_name'},
+    {label:'Scored',fmt:r=>fmt(r.score)},{label:'Wk Avg',fmt:r=>fmt(r.week_avg)},{label:'Lost to',key:'opponent'}]);
+  fillTable('tblLucky', D.record_book.luckiest_wins, [
+    {label:'Yr',key:'year'},{label:'Wk',key:'week'},{label:'Manager',key:'manager_name'},
+    {label:'Scored',fmt:r=>fmt(r.score)},{label:'Wk Avg',fmt:r=>fmt(r.week_avg)},{label:'Beat',key:'opponent'}]);
+
+  const gCols = [
+    {label:'Yr',key:'year'},{label:'Wk',key:'week'},
+    {label:'Home',key:'home'},{label:'Score',fmt:r=>fmt(r.home_score)},
+    {label:'Away',key:'away'},{label:'Score',fmt:r=>fmt(r.away_score)},
+    {label:'Margin',fmt:r=>fmt(r.margin)},
+  ];
+  fillTable('tblBlowouts', D.record_book.blowouts, gCols);
+  fillTable('tblClosest', D.record_book.closest_games, gCols);
+  fillTable('tblShootouts', D.record_book.shootouts, [
+    {label:'Yr',key:'year'},{label:'Wk',key:'week'},{label:'Home',key:'home'},{label:'Away',key:'away'},
+    {label:'Combined',fmt:r=>fmt(r.combined)}]);
+})();
+
+/* ---------------- 03 HEAD TO HEAD ---------------- */
+(function(){
+  const maxAbs = Math.max(...D.luck_index.map(l=>Math.abs(l.alpha)));
+  const bars = document.getElementById('luckBars');
+  [...D.luck_index].sort((a,b)=>b.alpha-a.alpha).forEach(l=>{
+    const pct = maxAbs>0 ? Math.abs(l.alpha)/maxAbs*100 : 0;
+    bars.appendChild(el('div',{class:'bar-row'},
+      `<div class="lbl">${l.manager_name}</div><div class="bar-track"><div class="bar-fill${l.alpha<0?' neg':''}" style="width:${pct}%"></div></div><div class="bar-val">${l.alpha>0?'+':''}${fmt(l.alpha,1)}</div>`));
+  });
+
+  const dt = document.getElementById('divTable');
+  dt.innerHTML = '<thead><tr><th>Manager</th><th>In-Div W</th><th>In-Div L</th><th>Out-Div W</th><th>Out-Div L</th><th>In-Div %</th><th>Out-Div %</th></tr></thead>';
+  const tbody = document.createElement('tbody');
+  D.division_records.forEach(r=>{
+    const inPct = (r.in_wins+r.in_losses)? r.in_wins/(r.in_wins+r.in_losses)*100:0;
+    const outPct = (r.out_wins+r.out_losses)? r.out_wins/(r.out_wins+r.out_losses)*100:0;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.manager_name}</td><td>${r.in_wins}</td><td>${r.in_losses}</td><td>${r.out_wins}</td><td>${r.out_losses}</td><td>${fmt(inPct,0)}%</td><td>${fmt(outPct,0)}%</td>`;
+    tbody.appendChild(tr);
+  });
+  dt.appendChild(tbody);
+
+  // h2h matrix
+  const names = D.managers.map(m=>m.id);
+  const nameOf = id => D.h2h_manager_names[id];
+  const h2hT = document.getElementById('h2hTable');
+  let html = '<thead><tr><th></th>' + names.map(id=>`<th>${nameOf(id).split(' ')[0]}</th>`).join('') + '</tr></thead><tbody>';
+  names.forEach(rowId=>{
+    html += `<tr><th>${nameOf(rowId).split(' ')[0]}</th>`;
+    names.forEach(colId=>{
+      if(rowId===colId){ html += '<td class="self">—</td>'; return; }
+      const rec = D.h2h_matrix[rowId+'|'+colId];
+      if(!rec || (rec.wins+rec.losses+rec.ties)===0){ html += '<td>–</td>'; return; }
+      const g = rec.wins+rec.losses+rec.ties;
+      const pct = (rec.wins+rec.ties*0.5)/g;
+      const green = Math.round(pct*180);
+      html += `<td style="background:rgba(59,165,93,${pct.toFixed(2)});" title="${rec.wins}-${rec.losses}-${rec.ties}">${rec.wins}-${rec.losses}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  h2hT.innerHTML = html;
+})();
+
+/* ---------------- 04 SEASONS ---------------- */
+(function(){
+  // scoring trend line chart
+  const svg = document.getElementById('trendChart');
+  const years = D.meta.years;
+  const vals = years.map(y=>D.scoring_trend[y]);
+  const min = Math.min(...vals)*0.95, max = Math.max(...vals)*1.05;
+  const W=900,H=180,pad=30;
+  const pts = years.map((y,i)=>{
+    const x = pad + i*(W-2*pad)/(years.length-1);
+    const y2 = H-pad - (vals[i]-min)/(max-min)*(H-2*pad);
+    return [x,y2];
+  });
+  let path = pts.map(p=>p.join(',')).join(' ');
+  svg.innerHTML = `
+    <polyline points="${path}" fill="none" stroke="#e8a33d" stroke-width="2.5"/>
+    ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#e8a33d"/><text x="${p[0]}" y="${H-6}" fill="#8b949e" font-size="11" text-anchor="middle" font-family="IBM Plex Mono, monospace">${years[i]}</text><text x="${p[0]}" y="${p[1]-10}" fill="#e7ebf0" font-size="11" text-anchor="middle" font-family="IBM Plex Mono, monospace">${vals[i].toFixed(0)}</text>`).join('')}
+  `;
+
+  const yearSel = document.getElementById('yearSelect');
+  years.forEach(y=> yearSel.appendChild(el('option',{value:y}, y)));
+  yearSel.value = years[years.length-1];
+  function renderYear(){
+    const arc = D.season_archive[yearSel.value];
+    const t = document.getElementById('seasonTable');
+    t.innerHTML = '<thead><tr><th>Rank</th><th>Manager</th><th>Team</th><th>Record</th><th>PF</th><th>PA</th><th>Div</th><th></th></tr></thead>';
+    const tbody = document.createElement('tbody');
+    arc.forEach(r=>{
+      const badges = [
+        r.co_champion?'<span class="pill bye">CO-CHAMP</span>':(r.champion?'<span class="pill champ">CHAMP</span>':''),
+        r.runner_up?'<span class="pill ro">2ND</span>':'',
+        r.bye?'<span class="pill bye">BYE</span>':'',
+        r.scoring_title?'<span class="pill champ">🎯</span>':'',
+      ].join(' ');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.final_rank}</td><td>${r.manager_name}</td><td>${r.team_name}</td>
+        <td>${r.reg_wins}-${r.reg_losses}${r.reg_ties?('-'+r.reg_ties):''}</td>
+        <td>${fmt(r.points_for)}</td><td>${fmt(r.points_against)}</td><td>${r.division}</td><td>${badges}</td>`;
+      tbody.appendChild(tr);
+    });
+    t.appendChild(tbody);
+  }
+  yearSel.onchange = renderYear;
+  renderYear();
+
+  const bt = document.getElementById('bestSeasonsTable');
+  bt.innerHTML = '<thead><tr><th>Year</th><th>Manager</th><th>Team</th><th>Record</th><th>Points</th><th>Finish</th></tr></thead>';
+  const btbody = document.createElement('tbody');
+  D.best_team_seasons.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.year}</td><td>${r.manager_name}</td><td>${r.team_name}</td><td>${r.record}</td><td>${fmt(r.points_for)}</td><td>#${r.final_rank}</td>`;
+    btbody.appendChild(tr);
+  });
+  bt.appendChild(btbody);
+})();
+
+/* ---------------- 05 PLAYERS ---------------- */
+(function(){
+  const years = D.meta.years;
+  const sel = document.getElementById('mvpYearSelect');
+  years.forEach(y=> sel.appendChild(el('option',{value:y}, y)));
+  sel.value = years[years.length-1];
+  function renderMvp(){
+    const rows = D.season_top5[sel.value];
+    const t = document.getElementById('mvpTable');
+    t.innerHTML = '<thead><tr><th>#</th><th>Player</th><th>Pos</th><th>Points</th></tr></thead>';
+    const tbody = document.createElement('tbody');
+    rows.forEach((r,i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${i===0?'👑':i+1}</td><td>${r.name}</td><td>${r.position}</td><td>${fmt(r.points)}</td>`;
+      tbody.appendChild(tr);
+    });
+    t.appendChild(tbody);
+  }
+  sel.onchange = renderMvp; renderMvp();
+
+  const it = document.getElementById('ironTable');
+  it.innerHTML = '<thead><tr><th>Player</th><th>Pos</th><th>Starts</th><th>PPG</th><th>Career Pts</th><th># Managers</th></tr></thead>';
+  const itbody = document.createElement('tbody');
+  D.iron_men.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.name}</td><td>${r.position}</td><td>${r.starts}</td><td>${fmt(r.ppg)}</td><td>${fmt(r.points)}</td><td>${r.managers}</td>`;
+    itbody.appendChild(tr);
+  });
+  it.appendChild(itbody);
+
+  const rt = document.getElementById('rideTable');
+  rt.innerHTML = '<thead><tr><th>Manager</th><th>Player</th><th>Weeks Rostered</th><th>Seasons</th></tr></thead>';
+  const rtbody = document.createElement('tbody');
+  Object.entries(D.ride_or_die).forEach(([mgr,v])=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${mgr}</td><td>${v.name}</td><td>${v.weeks}</td><td>${v.seasons}</td>`;
+    rtbody.appendChild(tr);
+  });
+  rt.appendChild(rtbody);
+
+  const searchBox = document.getElementById('playerSearch');
+  const resultsDiv = document.getElementById('playerResults');
+  function renderPlayers(filter){
+    const f = filter.trim().toLowerCase();
+    const matches = f ? D.player_finder.filter(p=>p.name.toLowerCase().includes(f)).slice(0,25)
+                       : D.player_finder.slice(0,15);
+    resultsDiv.innerHTML = '';
+    matches.forEach(p=>{
+      const card = el('div',{class:'card',style:'margin-bottom:12px;'});
+      let teamRows = p.teams.map(t=>`<tr><td>${t.manager_name}</td><td>${t.weeks}</td><td>${t.starts}</td><td>${fmt(t.ppg)}</td><td>${fmt(t.points)}</td></tr>`).join('');
+      card.innerHTML = `<div style="font-weight:600;font-size:15px;">${p.name} <span class="mono" style="color:var(--muted);font-size:12px;">${p.position}</span></div>
+        <div style="color:var(--muted);font-size:12px;margin:4px 0 10px;">Career: ${fmt(p.career_points)} pts across ${p.career_starts} starts</div>
+        <table><thead><tr><th>Manager</th><th>Wks</th><th>Starts</th><th>PPG</th><th>Pts</th></tr></thead><tbody>${teamRows}</tbody></table>`;
+      resultsDiv.appendChild(card);
+    });
+  }
+  searchBox.oninput = ()=> renderPlayers(searchBox.value);
+  renderPlayers('');
+})();
+
+/* ---------------- 06 DRAFT & DEALS ---------------- */
+(function(){
+  const dv = document.getElementById('draftValueTable');
+  dv.innerHTML = '<thead><tr><th>Yr</th><th>Rd.Pick</th><th>Overall</th><th>Manager</th><th>Player</th><th>Pos</th><th>Finish</th><th>Value</th><th>Season Pts</th></tr></thead>';
+  const dvb = document.createElement('tbody');
+  D.best_picks_by_value.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${p.year}</td><td>${p.round}.${p.pick_in_round}</td><td>#${p.overall}</td><td>${p.manager_name}</td>
+      <td>${p.player_name}</td><td>${p.position}</td><td>${p.position}${p.position_finish_rank}</td>
+      <td>+${p.value_over_slot}</td><td>${fmt(p.total_points)}</td>`;
+    dvb.appendChild(tr);
+  });
+  dv.appendChild(dvb);
+
+  function fillSimple(id, rows, cols){
+    const t = document.getElementById(id);
+    t.innerHTML = '<thead><tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr></thead>';
+    const tbody = document.createElement('tbody');
+    rows.forEach(r=>{ const tr=document.createElement('tr'); tr.innerHTML = r.map(v=>`<td>${v}</td>`).join(''); tbody.appendChild(tr); });
+    t.appendChild(tbody);
+  }
+  fillSimple('tradedPlayersTable', D.most_traded_players.map(([n,c])=>[n,c]), ['Player','Times']);
+  fillSimple('activeTradersTable', D.most_active_traders.map(([n,c])=>[n,c]), ['Manager','Deals']);
+  fillSimple('tradePartnersTable', D.favorite_trade_partners.map(p=>[p.pair.join(' ↔ '), p.count]), ['Pair','Deals']);
+
+  const maxW = Math.max(...Object.values(D.waiver_by_manager));
+  const wb = document.getElementById('waiverBars');
+  Object.entries(D.waiver_by_manager).sort((a,b)=>b[1]-a[1]).forEach(([mgr,cnt])=>{
+    const pct = maxW>0? cnt/maxW*100:0;
+    wb.appendChild(el('div',{class:'bar-row'},
+      `<div class="lbl">${mgr}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div class="bar-val">${cnt}</div>`));
+  });
+})();
+
+/* ---------------- 07 METRICS ---------------- */
+(function(){
+  const maxC = Math.max(...D.coach_index_career.map(c=>c.efficiency_pct));
+  const minC = Math.min(...D.coach_index_career.map(c=>c.efficiency_pct));
+  const cb = document.getElementById('coachBars');
+  D.coach_index_career.forEach(c=>{
+    const pct = (c.efficiency_pct-minC+2)/(maxC-minC+2)*100;
+    cb.appendChild(el('div',{class:'bar-row'},
+      `<div class="lbl">${c.manager_name}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div class="bar-val">${fmt(c.efficiency_pct,1)}%</div>`));
+  });
+})();
+</script>
+</body>
+</html>
